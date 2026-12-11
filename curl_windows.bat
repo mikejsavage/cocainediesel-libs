@@ -12,14 +12,9 @@ set FLAGS=%FLAGS% -DCURL_ZLIB=OFF
 set FLAGS=%FLAGS% -DCURL_USE_SCHANNEL=ON
 set FLAGS=%FLAGS% -DCURL_WINDOWS_SSPI=OFF
 
-robocopy curl-8.5.0 curlbuild /E /NFL /NDL /NJH /NJS /NP
-cd curlbuild
-
-cmake -G "Visual Studio 17 2022" -A x64 %FLAGS% .
-msbuild /maxcpucount ALL_BUILD.vcxproj
-msbuild /maxcpucount /p:Configuration=Release ALL_BUILD.vcxproj
-
-cd ..
+cmake -S curl-8.5.0 -B curlbuild -G "Visual Studio 17 2022" %FLAGS%
+cmake --build curlbuild --config Debug
+cmake --build curlbuild --config Release
 
 copy curlbuild\lib\Debug\libcurl-d.lib build\curl\windows-debug\curl.lib
 copy curlbuild\lib\libcurl_object.dir\Debug\libcurl_object.pdb build\curl\windows-debug

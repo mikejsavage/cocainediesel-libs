@@ -11,24 +11,18 @@ set FLAGS=%FLAGS% -DCMAKE_DISABLE_FIND_PACKAGE_HarfBuzz=TRUE
 set FLAGS=%FLAGS% -DCMAKE_DISABLE_FIND_PACKAGE_PNG=TRUE
 set FLAGS=%FLAGS% -DCMAKE_DISABLE_FIND_PACKAGE_ZLIB=TRUE
 
-robocopy freetype-2.13.2 freetypebuild /E /NFL /NDL /NJH /NJS /NP
-mkdir freetypebuild\build
-cd freetypebuild\build
-
 REM Freetype has no static CRT option and no easy way to hack it in from batch
 REM So add the following lines above the cpack stuff:
 REM string(REPLACE "/MD" "/MT" CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
 REM string(REPLACE "/MD" "/MT" CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE}")
 
-cmake -G "Visual Studio 17 2022" -A x64 %FLAGS% ..
-msbuild /maxcpucount ALL_BUILD.vcxproj
-msbuild /maxcpucount /p:Configuration=Release ALL_BUILD.vcxproj
+cmake -S freetype-2.13.2 -B freetypebuild -G "Visual Studio 17 2022" %FLAGS%
+cmake --build freetypebuild --config Debug
+cmake --build freetypebuild --config Release
 
-cd ..\..
+copy freetypebuild\Debug\freetyped.lib build\freetype\windows-debug\freetype.lib
+copy freetypebuild\Debug\freetyped.pdb build\freetype\windows-debug
 
-copy freetypebuild\build\Debug\freetyped.lib build\freetype\windows-debug\freetype.lib
-copy freetypebuild\build\Debug\freetyped.pdb build\freetype\windows-debug
-
-copy freetypebuild\build\Release\freetype.lib build\freetype\windows-release
+copy freetypebuild\Release\freetype.lib build\freetype\windows-release
 
 rmdir /S /Q freetypebuild

@@ -30,17 +30,11 @@ set FLAGS=%FLAGS% -DSDL_OPENGL=OFF
 set FLAGS=%FLAGS% -DSDL_OPENGLES=OFF
 set FLAGS=%FLAGS% -DSDL_VULAKN=ON
 
-robocopy SDL3-3.4.4 sdlbuild /E /NFL /NDL /NJH /NJS /NP
-mkdir sdlbuild\build
-cd sdlbuild\build
+cmake -S SDL3-3.4.4 -B sdlbuild -G "Visual Studio 17 2022" %FLAGS%
+cmake --build sdlbuild --config Debug
+cmake --build sdlbuild --config Release
 
-cmake -G "Visual Studio 17 2022" -A x64 %FLAGS% ..
-msbuild /maxcpucount ALL_BUILD.vcxproj
-msbuild /maxcpucount /p:Configuration=Release ALL_BUILD.vcxproj
-
-cd ..\..
-
-copy sdlbuild\build\Debug\* build\sdl\windows-debug
-copy sdlbuild\build\Release\* build\sdl\windows-release
+copy sdlbuild\Debug\* build\sdl\windows-debug
+copy sdlbuild\Release\* build\sdl\windows-release
 
 rmdir /S /Q sdlbuild
