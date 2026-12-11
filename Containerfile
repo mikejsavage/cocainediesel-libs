@@ -12,6 +12,7 @@ RUN apk add alsa-lib-dev pulseaudio-dev pipewire-dev # sdl audio
 COPY . /cocainediesel-libs
 WORKDIR /cocainediesel-libs
 
+RUN ./box3d_linux.sh
 RUN ./curl_linux.sh
 RUN ./discord_linux.sh
 RUN ./freetype_linux.sh
